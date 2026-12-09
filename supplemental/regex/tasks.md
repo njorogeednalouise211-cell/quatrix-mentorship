@@ -1,6 +1,6 @@
 # Practice Exercises
 
-
+## 1. Basic Matching
 
 ```text
 report.csv
@@ -19,33 +19,33 @@ color
 ```
 
 **Tasks**
---- ----  ----
+
 1. Match every line that contains a digit.
-   *Expected: `backup2024.csv`, `ERROR 404` and `total 42`.*
+   *Expected: `backup2024.csv`, `ERROR 404`, and `total 42`.*
 2. Match only filenames ending in `.csv`.
 3. Match `error` in any case at the start of a line.
 4. Match the line `cat` but **not** `cats` or `concatenate`.
 5. Match both `color` and `colour` with a single pattern.
 6. Match lines that do **not** contain a digit.
    *Hint: `^[^0-9]*$`*
-</details open>
- Answers: 
 
-1. `\d`
-2. `csv$` ,`^.*\.csv`
-3. `^error` ,`(Error|error)`
+<details open>
+<summary><strong>Answers</strong></summary>
+
+1. `\d` or `[0-9]`
+2. `\.csv$` or `^.*\.csv$`
+3. `^(?i)error` or `^[Ee][Rr][Rr][Oo][Rr]`
 4. `^cat$`
-5. `colou?r`, `(colour|color)`
-6. `^[^0-9]*$`, `\D*$`
+5. `colou?r` or `(colour|color)`
+6. `^[^0-9]*$` or `^\D*$`
+
 </details>
 
 ---
 
-## 2. Student data: find and filter
+## 2. Student Data: Find and Filter
 
-
-
-The sample has the columns `id;name;phone;county;school;email`. In VS Code, paste it into a new file and use `Ctrl+F` with RegEx mode on. Linux users can instead use the generated `.test.student.csv` (see [section 6](#6-linux-track-command-line-exercises)).
+The sample has the columns `id;name;phone;county;school;email`. In VS Code, paste it into a new file and use `Ctrl+F` with RegEx mode on. Linux users can instead use the generated `.test.student.csv` (see [Section 5](#5-linux-track-command-line-exercises)).
 
 ```text
 1001;Amber C Atieno;0783-099-155;43;122;acatieno@yahoo.com
@@ -64,24 +64,24 @@ The sample has the columns `id;name;phone;county;school;email`. In VS Code, past
 
 1. Last name `Atieno`.
 2. A phone number that starts with `073`.
-3. From Tharaka Nithi, i.e. county number `13`.
+3. From Tharaka Nithi, i.e., county number `13`.
 4. An email address that is either `@gmail.com` or `@email.com`.
 5. A middle initial `K` **and** county `13`.
-</details open>
-Answers:
 
-1. `\bAtieno\b`, `Atieno;`
-2. `;073'd-\d{3}-\d{3};`, `073[\d-]+;` , `^[^;]+;[^;]+;073`
-3. `^(?:[^;]*;){3}13;` , `\b13\b`
+<details open>
+<summary><strong>Answers</strong></summary>
+
+1. `\bAtieno\b` or `Atieno;`
+2. `;073\d-\d{3}-\d{3};`, `073[\d-]+;`, or `^[^;]+;[^;]+;073`
+3. `^(?:[^;]*;){3}13;` or `\b13\b`
 4. `@(gmail|email)\.com$`
-5. `\d+;\w+;[\d-]+;13;`
+5. `^\d+;[^;]+ K [^;]+;[^;]+;13;`
+
 </details>
 
 ---
 
-## 3. Student data: reformat with search and replace
-
-
+## 3. Student Data: Reformat with Search and Replace
 
 You are given the following data set of `id;name;phone` (Kenyan numbers):
 
@@ -134,40 +134,41 @@ The phone numbers are not uniformly formatted. Reformat the data so that it foll
 ...
 ```
 
-That is, add the prefix `+254` and remove characters such as `(`, `)`, `-` or spaces.
+That is, add the prefix `+254` and remove characters such as `(`, `)`, `-`, or spaces.
 
 Then give each student a **username** derived from their name. For example, `Yannis C Atieno` becomes `ycatieno`. The final data should look like this:
 
 ```text
 2956;Yannis C Atieno;+254775705148;ycatieno
 2957;Yannis C Chacha;+254731485430;ycchacha
-...(all other records)
+...
 2991;Yannis L Chacha;+254743716344;ylchacha
 ```
-</details open>
-Anwers:
 
-1. ## Stripping the (-)
-    Find: `[()\- ](?=[^;]*$)`
+<details open>
+<summary><strong>Answers</strong></summary>
 
-    Replace:(leave it empty)
-2. ## Adding the prefix +254
-    Find: `(?:o|254)?(\d{9})$`
+1. **Stripping `(`, `)`, `-`, and spaces in the phone field**
+   * **Find:** `[()\- ](?=[^;]*$)`
+   * **Replace:** *(leave empty)*
 
-    Replace: `;+254$1`
-3. ## Username derived from student name 
-    Find : `^(\d+;(\w)\w* (\w+));.*`
+2. **Adding the `+254` prefix**
+   * **Find:** `;(?:0|254)?(\d{9})$`
+   * **Replace:** `;+254$1`
 
-    Replace: `$0;\L$1$2$3`
+3. **Username derived from student name**
+   * **Find:** `^(\d+;(\w)\w* (\w)\w* (\w+);\+254\d{9})$`
+   * **Replace:** `$1;\L$2$3$4`
+
+</details>
+
 ---
 
-## 4. Log files: our own data
+## 4. Log Files: Our Own Data
 
+Real log files are where RegEx earns its keep. Paste each sample into regex101 or a VS Code file with RegEx mode on.
 
-
-Real log files are where regex earns its keep. Paste each sample into regex101 or a VS Code file with RegEx mode on.
-
-### 4.1 Web server access log
+### 4.1 Web Server Access Log
 
 ```text
 203.0.113.5 - - [13/Oct/2026:09:01:12 +0000] "GET /.env HTTP/1.1" 404 153 "-" "curl/8.5"
@@ -186,18 +187,20 @@ Real log files are where regex earns its keep. Paste each sample into regex101 o
 3. Match the requests for a path that starts with `/.` (hidden files such as `/.env`).
 4. Replace the last number of each IP address with `xxx` to anonymise the log (so `203.0.113.5` becomes `203.0.113.xxx`).
 5. Match only the requested path (`/index.html`, `/about`, ...), without the method or `HTTP/1.1`.
-</details open>
-Answers: 
 
-1. `^\d{1,3}(\.\d{1,3}){3}`, `^\S+` , `^[\d.]+` , `^(\d+\.){3}\d+`
-2. `40[34]` , `(403|404)`
-3. `-/\.\S.*` , `"[A-Z]+ /\..*`
-4. Find: `^(\d+\.\d+\.\d+\.)\d+`
-   Replace: `$1xxx`
-5. `(?<="(GET|POST))[^].*`
+<details open>
+<summary><strong>Answers</strong></summary>
+
+1. `^\d{1,3}(\.\d{1,3}){3}`, `^\S+`, `^[\d.]+`, or `^(\d+\.){3}\d+`
+2. `\b40[34]\b` or `\b(403|404)\b`
+3. `"[A-Z]+ /\.\S+` or `(?<="(?:GET|POST) )/\.\S+`
+4. **Find:** `^(\d+\.\d+\.\d+\.)\d+`
+   **Replace:** `$1xxx`
+5. `(?<="(?:GET|POST) )\S+`
+
 </details>
 
-### 4.2 SSH log
+### 4.2 SSH Log
 
 ```text
 Oct 13 09:10:01 app sshd[1201]: Invalid user admin from 203.0.113.5 port 51234
@@ -209,37 +212,36 @@ Oct 13 09:12:44 app sudo:     jdoe : TTY=pts/0 ; PWD=/home/jdoe ; USER=root ; CO
 
 **Tasks**
 
-6. Match the user names that were rejected (`admin`, `oracle`) and nothing else.
+6. Match the usernames that were rejected (`admin`, `oracle`) and nothing else.
 7. Replace each `Accepted publickey` line with just `USER IP`, for example `jdoe 198.51.100.20`.
 8. Match the command that was run with `sudo`.
 
-</details open>
+<details open>
+<summary><strong>Answers</strong></summary>
 
-Anwers:
+6. `(?<=Invalid user )\w+`
+7. **Find:** `.*Accepted publickey for (\w+) from ([0-9.]+).*`
+   **Replace:** `$1 $2`
+8. `(?<=COMMAND=).*`
 
-6. `(?<=Invalid user)\w+)`
-7. Find: `.*Accepted publickey for (\w+) from ([0-9.]+).*`
-   Replace:`$1 $2`
 </details>
-
 
 ---
 
+## 5. Linux Track: Command-Line Exercises
+
 ### Exercises
 
-1. Display only the ID, name and phone number in international format, replacing the leading `0` with `+254` and removing the hyphens, e.g. `1021;Amber K Idris;+254777644293`.
-2. Display only the email domain of every student (e.g. `email.com`), one per line, without the rest of the line.
+1. Display only the ID, name, and phone number in international format, replacing the leading `0` with `+254` and removing the hyphens, e.g., `1021;Amber K Idris;+254777644293`.
+2. Display only the email domain of every student (e.g., `email.com`), one per line, without the rest of the line.
 3. Display the ID and the email address, in the order `EMAIL;ID`, of every student from county `22`.
 4. Swap the order of the first and last name in the name field, so `Amber K Idris` becomes `Idris, Amber K`.
    *Hint: the name is the second field.*
 
-  
+<details open>
+<summary><strong>Answers</strong></summary>
 
-</details open>
-Answers:
-
-1. Display only the ID, name and phone number in international format,
-
+1. Display only the ID, name, and phone number in international format:
 
 ```bash
 sed -E 's/^([^;]*;[^;]*;)0([^;]*).*/\1+254\2/; s/-//g' students.csv
@@ -247,17 +249,13 @@ sed -E 's/^([^;]*;[^;]*;)0([^;]*).*/\1+254\2/; s/-//g' students.csv
 
 - `^([^;]*;[^;]*;)` captures the ID and name (with their `;`) as group 1.
 - `0([^;]*)` matches the leading zero and captures the rest of the phone as group 2.
-- The trailing `.*` drops the email and county.
+- The trailing `.*` drops the remaining columns.
 - `\1+254\2` rebuilds the line with the international prefix.
 - `s/-//g` removes all hyphens.
 
 Output: `1021;Amber K Idris;+254777644293`
 
-
-
-
-2. Display only the email domain of every student, one per line.
-
+2. Display only the email domain of every student, one per line:
 
 ```bash
 sed -E 's/.*@([^;]*).*/\1/' students.csv
@@ -270,25 +268,19 @@ sed -E 's/.*@([^;]*).*/\1/' students.csv
 
 Output: `email.com`
 
-
-
-3. Display the ID and the email address, in the order `EMAIL;ID`, of every student from county `22`.
-
+3. Display the ID and the email address, in the order `EMAIL;ID`, of every student from county `22`:
 
 ```bash
-sed -nE 's/^([^;]*);[^;]*;[^;]*;([^;]*);22$/\2;\1/p' students.csv
+sed -nE 's/^([^;]*);[^;]*;[^;]*;22;[^;]*;([^;]*)$/\2;\1/p' students.csv
 ```
 
 - `-n` suppresses automatic printing; the `p` flag prints only lines where the substitution matched.
 - `^([^;]*);` captures the ID (group 1); `[^;]*;[^;]*;` skips name and phone.
-- `([^;]*);` captures the email (group 2).
-- `22$` requires county to be exactly `22`, so `122` and `220` don't match.
+- `22;` matches county `22` in the 4th field (`[^;]*;` skips school in the 5th field).
+- `([^;]*)$` captures the email in the 6th field (group 2).
 - `\2;\1` outputs `EMAIL;ID`.
 
-
-
-4. Swap the order of the first and last name in the name field, so `Amber K Idris` becomes `Idris, Amber K`.
-
+4. Swap the order of the first and last name in the name field, so `Amber K Idris` becomes `Idris, Amber K`:
 
 ```bash
 sed -E 's/^([^;]*;)([^;]*) ([^ ;]+);/\1\3, \2;/' students.csv
