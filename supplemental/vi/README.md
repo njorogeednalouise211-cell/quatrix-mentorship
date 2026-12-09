@@ -1,26 +1,25 @@
-## ***VI NOTES***
-
+# VI NOTES
 
 `vi` is a modal text editor available on virtually every Unix-like system. Most modern systems ship `vim` (Vi IMproved) under the name `vi`; the commands below work in both.
 
 ---
 
-## Modes
+## 1. Modes
 
-vi behaves differently depending on its **mode**. Most beginner confusion comes from being in the wrong one.
+`vi` behaves differently depending on its **mode**. Most beginner confusion comes from being in the wrong one.
 
-| mode | Purpose | Enter with | Leave with |
-|------|---------|-----------|------------|
+| Mode | Purpose | Enter with | Leave with |
+| :--- | :--- | :--- | :--- |
 | **Normal** (command) | Navigate, delete, copy, paste, run commands | `Esc` (default on start) | n/a |
 | **Insert** | Type text | `i`, `a`, `o`, etc. | `Esc` |
 | **Visual** | Select text | `v`, `V`, `Ctrl-v` | `Esc` |
 | **Command-line** (ex) | Save, quit, search/replace | `:` | `Enter` or `Esc` |
 
-> ** when in doubt, press `Esc` to return to Normal mode.
+> **Tip:** When in doubt, press `Esc` to return to Normal mode.
 
 ---
 
-## Opening, Saving and Quitting
+## 2. Opening, Saving, and Quitting
 
 ```bash
 vi file.txt        # open (or create) a file
@@ -29,7 +28,7 @@ vi -R file.txt     # open read-only
 ```
 
 | Command | Action |
-|---------|--------|
+| :--- | :--- |
 | `:w` | Save (write) |
 | `:q` | Quit (fails if unsaved changes) |
 | `:wq` or `:x` or `ZZ` | Save and quit |
@@ -39,107 +38,107 @@ vi -R file.txt     # open read-only
 
 ---
 
-## Entering Insert Mode
+## 3. Entering Insert Mode
 
 | Key | Inserts... |
-|-----|-----------|
-| `i` / `I` | before cursor / at start of line |
-| `a` / `A` | after cursor / at end of line |
-| `o` / `O` | new line below / above |
-| `s` / `S` | replace character / replace whole line |
-| `cw` | change from cursor to end of word |
+| :--- | :--- |
+| `i` / `I` | Before cursor / at start of line |
+| `a` / `A` | After cursor / at end of line |
+| `o` / `O` | New line below / above |
+| `s` / `S` | Replace character / replace whole line |
+| `cw` | Change from cursor to end of word |
 
 ---
 
-## Navigation (Normal Mode)
+## 4. Navigation (Normal Mode)
 
-### Basic movement
+### Basic Movement
 
 | Key | Moves |
-|-----|-------|
-| `h` `j` `k` `l` | left, down, up, right |
-| `w` / `b` | next word / previous word |
-| `e` | end of word |
-| `0` / `^` / `$` | line start / first non-blank / line end |
-| `gg` / `G` | first line / last line |
-| `:n` or `nG` | go to line *n* |
-| `%` | jump to matching bracket `() {} []` |
+| :--- | :--- |
+| `h` `j` `k` `l` | Left, down, up, right |
+| `w` / `b` | Next word / previous word |
+| `e` | End of word |
+| `0` / `^` / `$` | Line start / first non-blank / line end |
+| `gg` / `G` | First line / last line |
+| `:n` or `nG` | Go to line *n* |
+| `%` | Jump to matching bracket `() {} []` |
 
-### Screen scrolling
+### Screen Scrolling
 
 | Key | Action |
-|-----|--------|
-| `Ctrl-f` / `Ctrl-b` | page forward / back |
-| `Ctrl-d` / `Ctrl-u` | half page down / up |
-| `H` / `M` / `L` | top / middle / bottom of screen |
+| :--- | :--- |
+| `Ctrl-f` / `Ctrl-b` | Page forward / back |
+| `Ctrl-d` / `Ctrl-u` | Half page down / up |
+| `H` / `M` / `L` | Top / middle / bottom of screen |
 
 ---
 
 ## 5. Editing: Delete, Copy, Paste, Undo
 
-vi uses **verb + object** grammar. Learn a few verbs and a few objects, and you can combine them freely.
+`vi` uses **verb + object** grammar. Learn a few verbs and a few objects, and you can combine them freely.
 
-### Verbs (operators)
+### Verbs (Operators)
 
 | Key | Meaning |
-|-----|---------|
-| `d` | delete (cut) |
-| `y` | yank (copy) |
-| `c` | change (delete, then enter Insert mode) |
-| `>` / `<` | indent / unindent |
+| :--- | :--- |
+| `d` | Delete (cut) |
+| `y` | Yank (copy) |
+| `c` | Change (delete, then enter Insert mode) |
+| `>` / `<` | Indent / unindent |
 
-### Objects (motions)
+### Objects (Motions)
 
 `w` word · `b` back a word · `$` to end of line · `0` to start of line · `G` to end of file · `gg` to start of file
 
 ### Examples
 
 | Command | Result |
-|---------|--------|
-| `dw` | delete a word |
-| `d$` or `D` | delete to end of line |
-| `dd` | delete whole line |
-| `3dd` | delete 3 lines |
-| `yy` / `yw` | copy line / word |
-| `cc` / `cw` | change line / word |
-| `>>` | indent line |
+| :--- | :--- |
+| `dw` | Delete a word |
+| `d$` or `D` | Delete to end of line |
+| `dd` | Delete whole line |
+| `3dd` | Delete 3 lines |
+| `yy` / `yw` | Copy line / word |
+| `cc` / `cw` | Change line / word |
+| `>>` | Indent line |
 
-### Other editing keys
+### Other Editing Keys
 
 | Key | Action |
-|-----|--------|
-| `x` / `X` | delete character under / before cursor |
-| `r` | replace a single character |
-| `J` | join next line to current |
-| `~` | toggle case of character |
-| `p` / `P` | paste after / before cursor |
-| `u` | undo |
-| `Ctrl-r` | redo |
-| `.` | **repeat last change** (very powerful) |
+| :--- | :--- |
+| `x` / `X` | Delete character under / before cursor |
+| `r` | Replace a single character |
+| `J` | Join next line to current |
+| `~` | Toggle case of character |
+| `p` / `P` | Paste after / before cursor |
+| `u` | Undo |
+| `Ctrl-r` | Redo |
+| `.` | **Repeat last change** (very powerful) |
 
-> **Counts:** put a number before almost any command to repeat it. `5j` moves down 5 lines; `2dw` deletes 2 words; `10x` deletes 10 characters.
+> **Counts:** Put a number before almost any command to repeat it. `5j` moves down 5 lines; `2dw` deletes 2 words; `10x` deletes 10 characters.
 
 ---
 
-## Searching and Replacing
+## 6. Searching and Replacing
 
 ### Search
 
 | Command | Action |
-|---------|--------|
-| `/text` | search forward |
-| `?text` | search backward |
-| `n` / `N` | next / previous match |
-| `*` / `#` | search for word under cursor forward / backward |
-| `:noh` | clear search highlighting |
+| :--- | :--- |
+| `/text` | Search forward |
+| `?text` | Search backward |
+| `n` / `N` | Next / previous match |
+| `*` / `#` | Search for word under cursor forward / backward |
+| `:noh` | Clear search highlighting *(Vim only)* |
 
-### Find a character on the current line
+### Find a Character on the Current Line
 
 | Key | Action |
-|-----|--------|
-| `f<char>` / `F<char>` | jump to next / previous occurrence |
-| `t<char>` | jump to just before the character |
-| `;` / `,` | repeat / reverse the last `f` or `t` |
+| :--- | :--- |
+| `f<char>` / `F<char>` | Jump to next / previous occurrence |
+| `t<char>` | Jump to just before the character |
+| `;` / `,` | Repeat / reverse the last `f` or `t` |
 
 ### Substitute
 
@@ -156,63 +155,61 @@ vi uses **verb + object** grammar. Learn a few verbs and a few objects, and you 
 ## 7. Visual Mode (Selecting Text)
 
 | Key | Selects |
-|-----|---------|
-| `v` | characters |
-| `V` | whole lines |
-| `Ctrl-v` | rectangular block |
+| :--- | :--- |
+| `v` | Characters |
+| `V` | Whole lines |
+| `Ctrl-v` | Rectangular block |
 
 After selecting, apply a verb: `d` delete, `y` copy, `>` indent, `c` change, `~` toggle case, `u` / `U` lowercase / uppercase.
 
 ---
 
-## Working with Multiple Files and Windows
+## 8. Working with Multiple Files and Windows
 
 | Command | Action |
-|---------|--------|
-| `:e file` | open another file |
-| `:r file` | insert contents of a file below the cursor |
-| `:split` / `:vsplit` | split window horizontally / vertically |
-| `Ctrl-w` + `h/j/k/l` | move between windows |
-| `:bn` / `:bp` | next / previous buffer |
-| `:ls` | list open buffers |
+| :--- | :--- |
+| `:e file` | Open another file |
+| `:r file` | Insert contents of a file below the cursor |
+| `:split` / `:vsplit` | Split window horizontally / vertically |
+| `Ctrl-w` + `h/j/k/l` | Move between windows |
+| `:bn` / `:bp` | Next / previous buffer |
+| `:ls` | List open buffers |
 
 ---
 
-
+## 9. Settings, Shell Commands, and Macros
 
 | Command | Action |
-|---------|--------|
-| `:set number` / `:set nonumber` | show / hide line numbers |
-| `:set ignorecase` | case-insensitive search |
-| `:set hlsearch` | highlight search matches |
-| `:!command`(or just the command on its own like :ls) | run a shell command (e.g. `:!ls`) |
-| `:%!sort` | filter the whole file through a shell command |
-| `qa` ... `q` then `@a` | record a macro into register `a`, then replay it |
-| `ma` then `` `a `` | set a mark `a`, then jump back to it |
-| `Ctrl-g` | show filename and position |
+| :--- | :--- |
+| `:set number` / `:set nonumber` | Show / hide line numbers |
+| `:set ignorecase` | Case-insensitive search |
+| `:set hlsearch` | Highlight search matches |
+| `:!command` | Run a shell command (e.g., `:!ls`) |
+| `:%!sort` | Filter the whole file through a shell command |
+| `qa` ... `q` then `@a` | Record a macro into register `a`, then replay it |
+| `ma` then `` `a `` | Set a mark `a`, then jump back to it |
+| `Ctrl-g` | Show filename and position |
 
 To make settings permanent, add them (without the leading `:`) to `~/.vimrc`.
 
 ---
 
-## Quick Survival Kit
+## 10. Quick Survival Kit
 
 If you remember nothing else:
 
-1. `i`: start typing
-2. `Esc`: stop typing
-3. `:wq`: save and quit
-4. `:q!`: quit without saving
-5. `dd`, `yy`, `p`: delete/cut line, copy line, paste
-6. `u`: undo
-7. `/word`: search
+1. `i`: Start typing
+2. `Esc`: Stop typing
+3. `:wq`: Save and quit
+4. `:q!`: Quit without saving
+5. `dd`, `yy`, `p`: Delete/cut line, copy line, paste
+6. `u`: Undo
+7. `/word`: Search
 
 ---
 
-## Tip: 
+## Key Terms & Tips
 
-Run `vimtutor` in your terminal for  interactive  lessons, or type `:help` inside vim.
-
-**A BUFFER**-temporary holding area for data while its being moved from one place to another.
-
-**SWAP FILE**- file on a storage drive that the operating system uses as an extension of physical memory (RAM). It is part of a broader mechanism called virtual memory, which lets the OS present programs with more usable memory than the hardware physically has.
+* **Practice:** Run `vimtutor` in your terminal for interactive lessons, or type `:help` inside Vim.
+* **BUFFER:** A temporary holding area in memory where Vim stores the text of a file while you are viewing or editing it.
+* **SWAP FILE:** A hidden recovery file (e.g., `.file.txt.swp`) that Vim creates while you edit a file to store unsaved changes and warn if another session opens the same file.
