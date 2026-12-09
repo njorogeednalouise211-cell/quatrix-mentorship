@@ -107,8 +107,30 @@ Lists files and folders in a specified path (defaults to your current directory 
 
 * **`ls -lat`**:List all items with newest at top, oldest at bottom
 
+## `ls` with `?` wildcard
 
+`?` matches **exactly one character**.
 
+```bash
+ls ?.txt         # a.txt  b.txt                      (one character before .txt)
+ls ??.txt        # ab.txt                            (two characters)
+ls file?.txt     # file1.txt  file2.txt  fileA.txt   (NOT file10.txt)
+ls file??.txt    # file10.txt
+ls ???*          # names with at least 3 characters
+```
+
+| Command | Matches | Why |
+|---|---|---|
+| `ls ?.txt` | `a.txt`, `b.txt` | one character before `.txt` |
+| `ls ??.txt` | `ab.txt` | exactly two characters before `.txt` |
+| `ls file?.txt` | `file1.txt`, `file2.txt`, `fileA.txt` | one character after `file`, so `file10.txt` is excluded |
+| `ls file??.txt` | `file10.txt` | exactly two characters after `file` |
+| `ls ???*` | any name with 3 or more characters | `???` needs three characters, `*` allows any number more |
+
+**Notes**
+- `?` never matches zero characters (unlike `*`).
+- `?` does not match a leading dot, so hidden files need an explicit `.` (for example `ls .???*`).
+- Wildcards only work outside quotes: `ls "?.txt"` looks for a file literally named `?.txt`.
 
 ---
 
@@ -157,10 +179,100 @@ Counts lines, words, and byte metrics.
 ##  Searching, Sorting, and Comparing
 
 ### `grep` (Pattern Matching)
-Filters and outputs lines containing matching search patterns.
-* **`-i`**: Ignores character casing (case-insensitive).
-* **`-v`**: Inverts search (prints only lines that do **not** match the pattern).
-* **`-c`**: Outputs a numerical count of matching lines instead of printing the content.
+# `grep` Notes
+
+`grep` (**g**lobal **r**egular **e**xpression **p**rint) searches text for lines that match a pattern and prints those lines.
+
+## Syntax
+
+```bash
+grep [options] PATTERN [file ...]
+command | grep [options] PATTERN
+```
+
+- With no file given, `grep` reads from standard input (so it works at the end of a pipe).
+- With several files, each output line is prefixed with the file name.
+- Exit status: `0` = match found, `1` = no match, `2` = error. Useful in scripts and `if` statements.
+
+
+```bash
+grep "error" app.log              # lines containing "error"
+grep "error" file1.txt file2.txt  # search several files
+grep "error" *.log                # search with a wildcard
+grep "hello world" notes.txt      # quote patterns with spaces
+cat app.log | grep "error"        # same thing via a pipe
+```
+
+Quote the pattern (single quotes are safest) so the shell doesn't interpret special characters.
+
+##  Options
+
+| Option | Meaning | Example |
+|---|---|---|
+| `-i` | ignore case | `grep -i "error" log` |
+| `-v` | invert: lines that do NOT match | `grep -v "^#" config` |
+| `-n` | show line numbers | `grep -n "TODO" app.py` |
+| `-c` | count matching lines (not matches) | `grep -c "error" log` |
+| `-l` | list only names of files with a match | `grep -l "main" *.py` |
+| `-L` | list files with NO match | `grep -L "main" *.py` |
+| `-w` | match whole words only | `grep -w "cat" file` |
+| `-x` | match the whole line exactly | `grep -x "done" file` |
+| `-o` | print only the matching part | `grep -o "[0-9]\+" file` |
+| `-r` / `-R` | search directories recursively | `grep -r "TODO" .` |
+| `-h` | hide file names in output | `grep -h "x" *.txt` |
+| `-H` | always show file names | `grep -H "x" file` |
+| `-s` | suppress "no such file" errors | `grep -s "x" missing` |
+| `-q` | quiet: no output, just exit status | `grep -q "x" file && echo found` |
+| `-m N` | stop after N matching lines | `grep -m 3 "x" file` |
+| `-e` | specify a pattern (use several times) | `grep -e "a" -e "b" file` |
+| `-f file` | read patterns from a file | `grep -f words.txt data` |
+| `-E` | extended regex (ERE) | `grep -E "a\|b" file` |
+| `-F` | fixed strings (no regex, fastest) | `grep -F "1.5" file` |
+| `-P` | Perl regex (GNU grep only) | `grep -P "\d+" file` |
+---
+
+Options can be combined: `grep -rin "error" .` is `-r -i -n`.
+
+
+
+### Regex vs wildcards
+
+| | Shell wildcard | Regex |
+|---|---|---|
+| Any characters | `*` | `.*` |
+| One character | `?` | `.` |
+| Used by | `ls`, `cp`, `rm` | `grep`, `sed`, `awk` |
+
+`grep "*.txt"` does not mean "all .txt files". It's a regex where `*` repeats the previous item.
+
+## 7. Searching CSV and text data
+
+```bash
+grep "Alice" .test.student.csv            # rows containing Alice
+grep -i "alice" .test.student.csv         # case-insensitive
+grep -n "Alice" .test.student.csv         # with line numbers
+grep -c "Alice" .test.student.csv         # how many rows
+grep -v "^id" .test.student.csv           # skip a header starting with id
+grep -E "^[0-9]+," .test.student.csv      # rows starting with a number then comma
+grep -E ",(A|B)$" .test.student.csv       # rows ending in ,A or ,B
+grep -o "[A-Za-z]*@[a-z.]*" file          # extract email-like strings
+```
+
+
+
+
+##  Common mistakes made
+
+- **Forgetting quotes:** `grep hello world file` searches for `hello` in files `world` and `file`. Use `grep "hello world" file`.
+- **Using wildcard syntax as a regex:** use `.*`, not `*`, for "anything".
+- **Unescaped special characters:** to find a literal `.`, `$`, `[`, or `*`, escape them (`\.`) or use `grep -F`.
+- **Using `|`, `+`, `?` without `-E`:** in basic regex they are literal (or need a backslash). Use `grep -E`.
+- **`-i` forgotten:** grep is case-sensitive by default.
+- **Missing `-r`:** `grep "x" folder/` fails with "Is a directory". Use `grep -r "x" folder/`.
+- **`grep -v` and a pipe:** `grep -v "a" | grep "b"` excludes first, then filters. Order matters.
+- **macOS/BSD grep differences:** `-P` is not available, and `\+` / `\|` in basic mode may not work. Use `-E` for portability.
+- **Binary file matches:** grep may print `Binary file x matches`. Use `-a` to treat it as text or `-I` to skip it.
+
 
 
 ### `find` (Directory Hierarchy Search)
@@ -173,6 +285,35 @@ find . -type f -name "*.txt"
 * **`-type d`**: Restricts the search specifically to directories.
 ```
 find ~/Documents/git/ -type d -name "*-*"
+
+```
+## Searching by type
+
+| `-type` | Meaning |
+|---|---|
+| `f` | regular file |
+| `d` | directory |
+| `l` | symbolic link |
+| `b` / `c` | block / character device |
+| `p` | named pipe |
+| `s` | socket |
+
+```bash
+find . -type f                  # files only
+find . -type d                  # directories only
+find . -type d -name "test*"    # directories named test*
+find . -type l                  # symlinks
+find . -type f -name "*.sh"     # shell scripts
+```
+
+## by size
+
+```bash
+find . -size +1M          # larger than 1 MB
+find . -size -100k        # smaller than 100 KB
+find . -size 0            # empty files
+find . -type f -empty     # empty files (or empty directories with -type d)
+find . -size +10M -size -50M   # between 10 and 50 MB
 ```
 
 * **`-name`**: Pattern matching filter (e.g., `'-name "*Zippy*"'` searches flexibly with wildcards).
@@ -206,11 +347,33 @@ cut -d',' -f2 students.csv
 
 ### `uniq` (Deduplication)
 Collapses adjacent duplicate text rows.
+
+Syntax
+
+```bash
+uniq [options] [input [output]]
+command | uniq [options]
+```
 * **Requirement:** Inputs **must be sorted first** (`sort file | uniq`).
 * **`-c`**: Prepends a numerical frequency frequency count to each unique row.
 
 ### `tr` (Character Translation)
 Translates, replaces, or deletes specific isolated characters. 
+
+Syntax
+```bash
+tr [options] SET1 [SET2]
+```
+Options
+
+| Option | Meaning |
+|---|---|
+| *(none)* | translate SET1 characters to SET2 (same position) |
+| `-d` | delete characters in SET1 |
+| `-s` | squeeze repeated characters into one |
+
+
+
 * **Note:** Reads input explicitly through pipes (`|`), not directly from written filenames.
 * **`-d`**: Deletes target characters (e.g., `tr -d '-'` strips out all hyphens).
 ```
@@ -331,6 +494,23 @@ Prints formatted text strings. Unlike `echo`, it does not append an automatic ne
 
 ### `tar` (Tape Archive Utilities)
 Bundles multiple files or directories into a single file entity and manages file compressions.
+ Operation flags (pick one)
+
+| Flag | Long form | Meaning |
+|---|---|---|
+| `-c` | `--create` | **create** a new archive |
+| `-x` | `--extract`, `--get` | **extract** files from an archive |
+| `-t` | `--list` | **list** the contents (a table of contents) |
+| `-r` | `--append` | **append** files to the end of an archive (uncompressed archives only) |
+| `-u` | `--update` | append only files **newer** than those in the archive (uncompressed only) |
+| `-A` | `--catenate`, `--concatenate` | add the contents of other `.tar` archives to this one |
+| `-d` | `--diff`, `--compare` | **compare** the archive with the file system |
+| | `--delete` | **delete** members from an archive (uncompressed only, not on tapes) |
+| `-v` | `--verbose` | list each file as it is processed (`-vv` also shows details) |
+| `-z` | `--gzip`, `--gunzip` | filter through **gzip** (`.tar.gz`, `.tgz`) |
+| `-j` | `--bzip2` | filter through **bzip2** (`.tar.bz2`, `.tbz2`) |
+| `-J` | `--xz` | filter through **xz** (`.tar.xz`, `.txz`) |
+
 * **Flag Index:** `c` = Create, `x` = Extract, `t` = List layout, `v` = Verbose output, `f` = Archive file name (must sit immediately before the filename target).
 * **Compression Elements:** `z` = gzip (`.tar.gz`), `j` = bzip2 (`.tar.bz2`), `J` = xz (`.tar.xz`).
 ```
@@ -388,28 +568,9 @@ curl -O https://example.com
 
 
 ### Absolute Paths
-* Always start with a root forward slash (`/`) or a user home directory tilde abbreviation (`~`).
+*An absolute path gives the complete location of a file or folder, starting from the root directory (`/`).
+ Always start with a root forward slash (`/`) or a user home directory tilde abbreviation (`~`).
 * Remains constant and reliable regardless of your current terminal position.
-* **Example:** 
-```
-cat ~/Documents/quatrix/quatrix-mentorship/week1.txt
-```
-
-### Relative Paths
-* Never begin with a forward slash (`/`) or tilde (`~`). They measure space relative to your active location (`pwd`).
-* **Structural Shortcodes:**
-  * **`.`** = The active folder path you are currently standing in.
-  * **`..`** = Stepping exactly one level upward to the parent folder directory.
-
-
-### Absolute Path
-
-An absolute path gives the complete location of a file or folder, starting from the root directory (`/`).
-
-- It starts with `/` or `~`.
-- It works regardless of the current directory.
-- It provides the full location of a file or folder.
-
 Example:
 
 ```bash
@@ -421,6 +582,18 @@ You can also use `~`, which represents the home directory:
 ```bash
 ls ~/Documents/quatrix/quatrix-mentorship
 ```
+
+
+
+### Relative Paths
+* Never begin with a forward slash (`/`) or tilde (`~`). They measure space relative to your active location (`pwd`).
+* **Structural Shortcodes:**
+  * **`.`** = The active folder path you are currently standing in.
+  * **`..`** = Stepping exactly one level upward to the parent folder directory.
+
+
+
+
 
 ###  Relative Path
 
@@ -1409,21 +1582,6 @@ pwd
 ---
 
 
+ 
 
-
-##  Key Points 
-
-1. Absolute path - Full location of a file or folder.
-2. Relative path - Location based on the current directory.
-3. Pipe (`|`) - Passes output between commands.
-4. Wildcard (`*`) - Matches any number of characters.
-5. Wildcard (`?`) - Matches exactly one character.
-6. Redirection (`>`) - Overwrites a file.
-7. Redirection (`>>`) - Appends information to a file.
-8. `sed` - Manipulates text.
-9. `awk` - Extracts and processes columns.
-10. Bash script - Automates commands.
-11. `chmod` - Changes permissions.
-12. `chown` - Changes ownership.
-13. `~` - Represents the home directory.
 
