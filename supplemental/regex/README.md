@@ -417,6 +417,59 @@ In PCRE, Python, and Java you can switch flags on **inside** a pattern: `(?i)hel
 | Alternation (the pipe) | `\` followed by the pipe (GNU) | the plain pipe |
 | Literal `+ ? ( ) { }` | Just type them | Escape with `\` |
 
+## Sed examples using regex -E 
+---
+
+# sed Regex Examples
+
+`-E` enables extended regex, so `+`, `?`, `()`, `{}` and `|` work without backslashes.
+
+## Substitute
+
+```bash
+sed 's/cat/dog/' file           # first match on each line
+sed 's/cat/dog/g' file          # all matches
+sed 's/cat/dog/gI' file         # ignore case (GNU sed)
+```
+
+## Anchors and character classes
+
+```bash
+sed 's/^/> /' file                      # prefix every line
+sed -E 's/[[:space:]]+$//' file         # strip trailing whitespace
+sed -E 's/[0-9]+/N/g' file              # replace each number with N
+sed -E 's/ {2,}/ /g' file               # collapse repeated spaces
+```
+
+## Delete and print lines
+
+```bash
+sed '/^$/d' file                # delete empty lines
+sed '/^[[:space:]]*#/d' file    # delete comment lines
+sed -n '/error/p' file          # print matching lines only
+sed -n '/START/,/END/p' file    # print a range, inclusive
+```
+
+## Capture groups
+
+```bash
+echo "John Smith" | sed -E 's/(\w+) (\w+)/\2, \1/'       # Smith, John
+echo "2026-12-17" | sed -E 's/([0-9]{4})-([0-9]{2})-([0-9]{2})/\3.\2.\1/'   # 17.12.2026
+echo "port=80" | sed -E 's/[0-9]+/[&]/'                  # port=[80]  (& = whole match)
+```
+
+## Editing files
+
+```bash
+sed -i.bak 's/localhost/127\.0\.0\.1/g' config    # edit in place, keep a backup
+sed 's|/usr/local|/opt|g' file                    # other delimiter for paths
+```
+
+## Limitations
+
+- `sed` doesn't support lookarounds or lazy quantifiers like `.*?`. Use a negated class such as `[^"]*`, or switch to `perl -pe`.
+- `\w` is a GNU extension, so on macOS use `[[:alnum:]_]`.
+
 Alternation in basic `grep`: the pipe must be escaped (`grep 'apple\|banana'`), while `grep -E 'apple|banana'` needs no escape. The `|` in these patterns is **not** the shell pipe; quoting the pattern keeps the shell from interpreting it.
 
 > **Tip:** just use `-E` (or `-P` when you need lookarounds). It avoids a forest of backslashes.
@@ -559,6 +612,18 @@ grep -oP '(?<=price: )\d+' data.txt           # numbers after "price: "
 grep -B2 -A2 'Exception' app.log              # 2 lines of context around each match
 grep -e 'error' -e 'fatal' app.log            # either pattern
 grep -E -w 'cat|dog' notes.txt                # whole words only
+grep -oE '([0-9]{1,3}\.){3}[0-9]{1,3}' access.log     # IPv4-like addresses
+grep -E '[0-9]{4}-[0-9]{2}-[0-9]{2}' app.log          # dates like 2026-12-17
+grep -E '\b(ERROR|WARN)\b' app.log                    # log levels
+grep -oE 'https?://[^ "]+' page.html                  # URLs
+grep -P '^(?!.*error).*$' data.txt     # lines without "error"
+grep -P '^(?=.*\d)(?=.*[A-Z])' data.txt    # has a digit and a capital
+grep -oP 'phone: \K[\d-]+' data.txt    # print only what follows "phone: "
+grep -oP '<.*?>' page.html             # lazy match: one tag at a time
+grep -oE '([0-9]{1,3}\.){3}[0-9]{1,3}' access.log #IPv4-like addresses
+grep -E '[0-9]{4}-[0-9]{2}-[0-9]{2}' app.log          # dates like 2026-12-17
+grep -E '\b(ERROR|WARN)\b' app.log                    # log levels
+grep -oE 'https?://[^ "]+' page.html                  # URLs
 ```
 
 ### Exit Status
