@@ -129,13 +129,7 @@ Lists files and folders in a specified path (defaults to your current directory 
 
 `?` matches **exactly one character**.
 
-```bash
-ls ?.txt         # a.txt  b.txt                      (one character before .txt)
-ls ??.txt        # ab.txt                            (two characters)
-ls file?.txt     # file1.txt  file2.txt  fileA.txt   (NOT file10.txt)
-ls file??.txt    # file10.txt
-ls ???*          # names with at least 3 characters
-```
+
 
 | Command | Matches | Why |
 | :--- | :--- | :--- |
